@@ -1,5 +1,6 @@
 package com.adelok.marketplace_auth.config;
 
+import com.adelok.marketplace_auth.security.CustomAuthEntryPoint;
 import com.adelok.marketplace_auth.security.JwtAuthFilter;
 import com.adelok.marketplace_auth.security.MultiSessionOAuth2AuthorizationRequestRepository;
 import org.springframework.context.annotation.Bean;
@@ -10,16 +11,21 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.oauth2.client.web.AuthorizationRequestRepository;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final CustomAuthEntryPoint customAuthEntryPoint;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter) {
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, CustomAuthEntryPoint customAuthEntryPoint) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.customAuthEntryPoint = customAuthEntryPoint;
     }
 
     @Bean
@@ -44,6 +50,16 @@ public class SecurityConfig {
                         .defaultSuccessUrl("/oauth-success", true)
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(exceptions -> exceptions
+                        .defaultAuthenticationEntryPointFor(
+                                new LoginUrlAuthenticationEntryPoint("/oauth2/authorization/steam"),
+                                PathPatternRequestMatcher.withDefaults().matcher("/oauth2/**")
+                        )
+                        .defaultAuthenticationEntryPointFor(
+                                customAuthEntryPoint,
+                                AnyRequestMatcher.INSTANCE
+                        )
+                )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error",
