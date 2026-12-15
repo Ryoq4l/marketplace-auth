@@ -26,12 +26,15 @@ public class OAuth2SuccessController {
         }
 
         String steamId = null;
-        if (oauth2User.getAttribute("sub") != null) {
-            steamId = oauth2User.getAttribute("sub");
-        } else if (oauth2User.getAttribute("steamid") != null) {
-            steamId = oauth2User.getAttribute("steamid");
-        } else if (oauth2User.getAttribute("id") != null) {
-            steamId = String.valueOf(oauth2User.getAttribute("id"));
+        Object subAttr = oauth2User.getAttribute("sub");
+        Object steamIdAttr = oauth2User.getAttribute("steamid");
+        Object idAttr = oauth2User.getAttribute("id");
+        if (subAttr != null) {
+            steamId = subAttr.toString();
+        } else if (steamIdAttr != null) {
+            steamId = steamIdAttr.toString();
+        } else if (idAttr != null) {
+            steamId = idAttr.toString();
         }
         if (steamId == null) {
             throw new IllegalStateException("Steam ID is null");

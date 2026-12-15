@@ -70,7 +70,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error",
                                 "/oauth2/**", "/login/oauth2/**",
                                 "/oauth-success",
-                                "/api/v1/auth/oauth-success"
+                                "/api/v1/auth/oauth-success",
+                                "/api/v1/auth/logout"
                         ).permitAll()
                         .anyRequest().authenticated()
                 );

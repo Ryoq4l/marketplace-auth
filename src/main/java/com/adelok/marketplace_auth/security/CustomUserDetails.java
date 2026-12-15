@@ -12,7 +12,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CustomUserDetails implements UserDetails {
     private final User user;
-//TODO: Move the role transformation with the prefix to a separate location
     public List<GrantedAuthority> getAuthorities(){
         String authority = "ROLE_" + user.getRole().name();
         SimpleGrantedAuthority grantedAuthority = new SimpleGrantedAuthority(authority);

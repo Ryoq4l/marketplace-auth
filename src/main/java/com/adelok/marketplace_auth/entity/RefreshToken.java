@@ -36,5 +36,4 @@ public class RefreshToken {
     @Column(name = "revoked", nullable = false)
     private boolean isRevoked = false;
 
-
 }

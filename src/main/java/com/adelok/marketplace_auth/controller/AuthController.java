@@ -30,20 +30,17 @@ public class AuthController {
     public ResponseEntity<?> getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-        // 1. Нет аутентификации
         if (auth == null || !auth.isAuthenticated()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Not authenticated"));
         }
 
-        // 2. Анонимный пользователь (principal = "anonymousUser")
         Object principal = auth.getPrincipal();
         if (principal == null || "anonymousUser".equals(principal)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Not authenticated"));
         }
 
-        // 3. Проверка типа перед кастом
         if (!(principal instanceof CustomUserDetails)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("error", "Invalid authentication type: " + principal.getClass().getName()));

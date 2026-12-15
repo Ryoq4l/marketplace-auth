@@ -25,18 +25,25 @@ public class AuthService {
     @Transactional
     public LoginResponse loginOrRegisterBySteamId(String steamId) {
         if (steamId == null || steamId.isBlank()) throw new IllegalArgumentException("steamid is required");
-        User user = userRepository.findBySteamId(steamId)
-                .orElseGet(() -> {
-                    User newUser = userRepository.saveAndFlush(User.builder().steamId(steamId).build());
-                    try {
-                        walletClient.createWallet(new WalletClient.CreateWalletRequest(newUser.getId()));
-                    } catch (Exception e) {
-                        log.error("Failed to create wallet for user {}", newUser.getId(), e);
-                    }
-                    return newUser;
-                });
+
+        boolean isNewUser = false;
+        User user = userRepository.findBySteamId(steamId).orElse(null);
+        if (user == null) {
+            user = userRepository.saveAndFlush(User.builder().steamId(steamId).build());
+            isNewUser = true;
+        }
+
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = refreshTokenService.create(user);
+
+        if (isNewUser) {
+            try {
+                walletClient.createWallet("Bearer " + accessToken);
+            } catch (Exception e) {
+                log.error("Failed to create wallet for user {}", user.getId(), e);
+            }
+        }
+
         UserResponse userResponse = new UserResponse(user.getId(), user.getSteamId(), user.getRole(), user.getTradeLink());
         return new LoginResponse(accessToken, refreshToken, userResponse);
     }
