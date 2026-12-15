@@ -1,14 +1,12 @@
 package com.adelok.marketplace_auth.controller;
 
 import com.adelok.marketplace_auth.dto.RefreshResponse;
-import com.adelok.marketplace_auth.dto.UpdateProfileRequest;
 import com.adelok.marketplace_auth.dto.UserResponse;
 import com.adelok.marketplace_auth.entity.User;
 import com.adelok.marketplace_auth.security.CustomUserDetails;
 import com.adelok.marketplace_auth.service.AuthService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -52,24 +50,10 @@ public class AuthController {
         UserResponse response = new UserResponse(
                 user.getId(),
                 user.getSteamId(),
-                user.getRole(),
-                user.getTradeLink()
+                user.getRole()
         );
 
         return ResponseEntity.ok(response);
-    }
-
-    @PatchMapping("/me")
-    public ResponseEntity<UserResponse> updateTradelink(
-            @RequestBody @Valid UpdateProfileRequest request
-    ) {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        if (!(principal instanceof CustomUserDetails)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        CustomUserDetails userDetails = (CustomUserDetails) principal;
-        User user = userDetails.getUser();
-        return ResponseEntity.ok(authService.updateTradeLink(user, request.tradeLink()));
     }
 
     @PostMapping("/refresh")

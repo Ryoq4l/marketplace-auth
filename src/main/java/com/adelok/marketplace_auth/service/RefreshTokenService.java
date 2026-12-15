@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -49,14 +48,5 @@ public class RefreshTokenService {
         refreshToken.setRevoked(true);
         refreshTokenRepository.save(refreshToken);
 
-    }
-
-    @Transactional
-    public void revokeAllForUser(User user) {
-        List<RefreshToken> tokens = refreshTokenRepository.findAllByUser(user);
-        for (RefreshToken token : tokens) {
-            token.setRevoked(true);
-        }
-        refreshTokenRepository.saveAll(tokens);
     }
 }

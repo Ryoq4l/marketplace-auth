@@ -44,7 +44,7 @@ public class AuthService {
             }
         }
 
-        UserResponse userResponse = new UserResponse(user.getId(), user.getSteamId(), user.getRole(), user.getTradeLink());
+        UserResponse userResponse = new UserResponse(user.getId(), user.getSteamId(), user.getRole());
         return new LoginResponse(accessToken, refreshToken, userResponse);
     }
 
@@ -54,13 +54,6 @@ public class AuthService {
         User user = token.getUser();
         String access = jwtService.generateAccessToken(user);
         return new RefreshResponse(access);
-    }
-
-    @Transactional
-    public UserResponse updateTradeLink(User user, String tradeLink) {
-        user.setTradeLink(tradeLink);
-        userRepository.save(user);
-        return new UserResponse(user.getId(), user.getSteamId(), user.getRole(), user.getTradeLink());
     }
 
     @Transactional

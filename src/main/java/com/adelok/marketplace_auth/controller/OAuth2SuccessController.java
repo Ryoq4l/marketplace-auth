@@ -46,7 +46,7 @@ public class OAuth2SuccessController {
                 .httpOnly(true)
                 .secure(false)
                 .path("/")
-                .maxAge(24 * 60 * 60) // 1 день
+                .maxAge(24 * 60 * 60)
                 .sameSite("Lax")
                 .build();
 

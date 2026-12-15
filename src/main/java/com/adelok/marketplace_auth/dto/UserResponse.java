@@ -7,7 +7,6 @@ import java.util.UUID;
 public record UserResponse (
         UUID id,
         String steamId,
-        Role role,
-        String tradeLink
+        Role role
 ){
 }
